@@ -15,6 +15,7 @@ jobs:
           distribution: temurin
           java-version: 17
       - run: npm install --legacy-peer-deps
+      - run: sed -i 's/VERSION_21/VERSION_17/g' node_modules/@capacitor-community/text-to-speech/android/build.gradle
       - run: npx cap add android
       - run: npx @capacitor/assets generate --android --iconBackgroundColor '#000000' --iconBackgroundColorDark '#000000'
       - name: Permissions
