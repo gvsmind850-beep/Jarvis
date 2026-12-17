@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="ru"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#000000">
+<title>Jarvis</title>
+<link href="https://fonts.googleapis.com/css2?family=Fruktur&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#000000;--s1:#1d1b20;--s2:#211f26;--s3:#2b2930;--fg:#e6e0e9;--dim:#cac4d0;--pri:#d0bcff;--onpri:#381e72;--tone:#4a4458;--ontone:#e8def8;--line:#49454f;--flow:20s;--aur:.85;--lv:0;--br:50%;--blue:#4f8cff;--red:#ff5470;--yel:#ffd24a;--grn:#43d98c;--font:'Fruktur','UnifrakturCook','Old English Text MT',Georgia,serif}
+*{box-sizing:border-box;margin:0;-webkit-tap-highlight-color:transparent}
+html,body{position:fixed;inset:0;width:100%;height:100%;background:var(--bg);color:var(--fg);font-family:var(--font);overflow:hidden}
+button,input,select{font-family:inherit}
+main{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;padding:calc(env(safe-area-inset-top) + 4px) 16px calc(env(safe-area-inset-bottom) + 14px)}
+.top{width:100%;height:56px;display:flex;align-items:center;justify-content:space-between;padding:0 4px}
+.top h1{font-weight:400;font-size:30px;letter-spacing:.02em}
+.ib{width:48px;height:48px;border:0;border-radius:50%;background:transparent;color:var(--dim);display:grid;place-items:center;transition:background .3s,transform .2s}
+.ib:active{background:rgba(208,188,255,.16);transform:scale(.92)}
+.ib svg{width:26px;height:26px;fill:currentColor}
+.stage{flex:1;min-height:0;width:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:clamp(14px,4dvh,38px)}
+.orb{position:relative;width:min(34vw,19dvh,160px);aspect-ratio:1;cursor:pointer;animation:float 8s ease-in-out infinite}
+@keyframes float{50%{transform:translateY(-8px)}}
+.halo{position:absolute;inset:-130%;border-radius:50%;background:conic-gradient(from 0deg,var(--blue),var(--red) 25%,var(--yel) 50%,var(--grn) 75%,var(--blue));filter:blur(46px);opacity:calc(var(--aur)*.32);animation:spin var(--flow) linear infinite;-webkit-mask-image:radial-gradient(circle,transparent 18%,#000 42%,transparent 70%);mask-image:radial-gradient(circle,transparent 18%,#000 42%,transparent 70%);pointer-events:none}
+.halo+.halo{inset:-90%;animation-direction:reverse;animation-duration:calc(var(--flow)*.65);opacity:calc(var(--aur)*.22);background:conic-gradient(from 140deg,var(--grn),var(--blue) 25%,var(--red) 50%,var(--yel) 75%,var(--grn))}
+@keyframes spin{to{transform:rotate(360deg)}}
+.cb,.wh{position:absolute;inset:0;will-change:transform,border-radius}
+.cb{mix-blend-mode:screen;filter:blur(1.2px);opacity:.95}
+.wh{background:#fff;box-shadow:0 0 36px rgba(255,255,255,.5)}
+.pt{position:absolute;left:50%;top:50%;border-radius:50%;pointer-events:none;will-change:transform,opacity}
+#st{color:var(--dim);font-size:18px;height:24px}
+#out{font-size:clamp(23px,6.4vw,32px);line-height:1.3;text-align:center;max-width:min(92vw,480px);min-height:3.4em;font-weight:400}
+#out.in{animation:fade .8s cubic-bezier(.2,.8,.2,1)}
+@keyframes fade{from{opacity:0;transform:translateY(10px);filter:blur(5px)}}
+.bar{width:100%;max-width:520px;display:flex;align-items:center;gap:6px;background:var(--s3);border-radius:28px;padding:4px 4px 4px 22px;transition:background .3s}
+.bar:focus-within{background:#36343b}
+.bar input{flex:1;min-width:0;background:none;border:0;outline:0;color:var(--fg);font-size:20px;padding:12px 0}
+.bar input::placeholder{color:#938f99}
+.send{width:48px;height:48px;border:0;border-radius:50%;background:var(--pri);color:var(--onpri);display:grid;place-items:center;transition:transform .2s}
+.send:active{transform:scale(.9)}
+.send svg{width:24px;height:24px;fill:currentColor}
+button:focus-visible{outline:2px solid var(--pri);outline-offset:2px}
+.sheet{position:fixed;inset:0;background:var(--bg);padding:calc(env(safe-area-inset-top) + 4px) 16px calc(env(safe-area-inset-bottom) + 24px);overflow:auto;transform:translateY(100%);visibility:hidden;transition:transform .55s cubic-bezier(.2,.8,.2,1),visibility .55s}
+.sheet.on{transform:none;visibility:visible}
+.bar2{display:flex;align-items:center;gap:6px;height:56px}
+.bar2 h2{font-weight:400;font-size:28px}
+.card{background:var(--s2);border-radius:28px;padding:6px 20px 22px;margin-top:14px}
+.card h3{font-weight:400;font-size:22px;margin:14px 0 4px;color:var(--pri)}
+label{display:block;margin:14px 0 6px;color:var(--dim);font-size:17px}
+select,input[type=text],input[type=password]{width:100%;background:var(--s3);border:1px solid var(--line);color:var(--fg);border-radius:14px;padding:13px 14px;font-size:18px;outline:none;transition:border-color .3s}
+select:focus,input[type=text]:focus,input[type=password]:focus{border-color:var(--pri)}
+select option{background:#2b2930}
+input[type=range]{width:100%;accent-color:var(--pri)}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;color:var(--dim);font-size:17px}
+.sw input{width:22px;height:22px;accent-color:var(--pri)}
+.note{color:#938f99;font-size:15px;line-height:1.35;margin-top:8px}
+.row{display:flex;gap:8px;margin-top:14px}
+.tone{border:0;background:var(--tone);color:var(--ontone);border-radius:20px;height:42px;padding:0 22px;font-size:18px;transition:transform .2s}
+.tone:active{transform:scale(.95)}
+.ph{display:flex;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--line);font-size:18px}
+.ph small{display:block;color:#938f99;margin-top:2px;font-size:16px}
+.ph button{background:none;border:0;color:var(--dim);font-size:26px;padding:0 8px}
+@media(orientation:landscape) and (max-height:480px){.stage{flex-direction:row;gap:6vw}.orb{width:min(46dvh,220px)}#out{text-align:left;min-height:0}}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important;transition-duration:.01s!important}}
+</style></head><body>
+<main>
+ <div class="top"><h1>Jarvis</h1><button class="ib" id="open" aria-label="Настройки"><svg viewBox="0 0 24 24"><path d="M19.4 13a7.7 7.7 0 0 0 0-2l2.1-1.6a.5.5 0 0 0 .1-.6l-2-3.5a.5.5 0 0 0-.6-.2l-2.5 1a7.3 7.3 0 0 0-1.7-1l-.4-2.6a.5.5 0 0 0-.5-.4h-4a.5.5 0 0 0-.5.4l-.4 2.6a7.3 7.3 0 0 0-1.7 1l-2.5-1a.5.5 0 0 0-.6.2l-2 3.5a.5.5 0 0 0 .1.6L4.6 11a7.7 7.7 0 0 0 0 2l-2.1 1.6a.5.5 0 0 0-.1.6l2 3.5c.1.2.4.3.6.2l2.5-1c.5.4 1.1.7 1.7 1l.4 2.6c0 .2.2.4.5.4h4c.3 0 .5-.2.5-.4l.4-2.6c.6-.3 1.2-.6 1.7-1l2.5 1c.2.1.5 0 .6-.2l2-3.5a.5.5 0 0 0-.1-.6L19.4 13zM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z"/></svg></button></div>
+ <div class="stage">
+  <div class="orb" id="orb" role="button" aria-label="Говорить"><div class="halo"></div><div class="halo"></div></div>
+  <div id="st">Нажмите на шар или напишите</div>
+  <div id="out" class="in">К вашим услугам, сэр.</div>
+ </div>
+ <form class="bar" id="f"><input id="t" placeholder="Спросите что-нибудь" autocomplete="off"><button class="send" aria-label="Отправить"><svg viewBox="0 0 24 24"><path d="M3 20.5v-6.8l9-1.7-9-1.7V3.5L22 12z"/></svg></button></form>
+</main>
+<section class="sheet" id="sheet">
+ <div class="bar2"><button class="ib" id="close" aria-label="Закрыть"><svg viewBox="0 0 24 24"><path d="M19 6.4 17.6 5 12 10.6 6.4 5 5 6.4 10.6 12 5 17.6 6.4 19 12 13.4 17.6 19 19 17.6 13.4 12z"/></svg></button><h2>Настройки</h2></div>
+ <div class="card"><h3>Голос</h3>
+  <label for="voice">Голос озвучки</label><select id="voice"></select>
+  <label for="rate">Скорость речи</label><input type="range" id="rate" min=".6" max="1.5" step=".05">
+  <label for="pitch">Тон (ниже — солиднее)</label><input type="range" id="pitch" min=".5" max="1.4" step=".05">
+  <div class="row"><button class="tone" id="test">Проверить голос</button></div></div>
+ <div class="card"><h3>Капля и аура</h3>
+  <label for="aur">Яркость ауры</label><input type="range" id="aur" min=".2" max="1" step=".05">
+  <label for="flow">Скорость вращения ауры</label><input type="range" id="flow" min="6" max="45" step="1">
+  <label class="sw" for="mic">Капля двигается по голосу<input type="checkbox" id="mic"></label>
+  <p class="note">Если после включения Джарвис стал хуже слышать, выключите этот пункт.</p></div>
+ <div class="card"><h3>Обращение</h3>
+  <label for="nm">Как вас называть</label><input type="text" id="nm" placeholder="сэр"></div>
+ <div class="card"><h3>Каталог фраз</h3>
+  <label for="q">Если я скажу</label><input type="text" id="q" placeholder="например: открой дверь">
+  <label for="a">Джарвис ответит</label><input type="text" id="a" placeholder="например: Уже открываю, сэр.">
+  <div class="row"><button class="tone" id="add">Добавить фразу</button></div><div id="list"></div></div>
+ <div class="card"><h3>ИИ-режим (по желанию)</h3>
+  <p class="note">Если заполнить три поля, Джарвис будет отвечать на любые вопросы через ИИ-сервис с OpenAI-совместимым API. Ключ хранится только на этом телефоне. Ключи создаются во взрослых аккаунтах, так что спросите у родителей.</p>
+  <label for="au">Адрес API</label><input type="text" id="au" placeholder="https://.../v1/chat/completions">
+  <label for="ak">Ключ</label><input type="password" id="ak">
+  <label for="am">Модель</label><input type="text" id="am"></div>
+</section>
+<script>
+const P=(window.Capacitor&&Capacitor.Plugins)||{},TTS=P.TextToSpeech,SR=P.SpeechRecognition,$=id=>document.getElementById(id);
+const def={voice:-1,rate:.95,pitch:.8,flow:20,aur:.85,mic:true,name:'',mem:[],aiUrl:'',aiKey:'',aiModel:'',phrases:[{q:'открой дверь',a:'Уже открываю, сэр.'}]};
+let cfg;try{cfg={...def,...JSON.parse(localStorage.jarvis||'{}')}}catch(e){cfg={...def}}
+const save=()=>localStorage.jarvis=JSON.stringify(cfg),sir=()=>cfg.name||'сэр',R=a=>a[Math.floor(Math.random()*a.length)];
+const norm=s=>s.toLowerCase().replace(/ё/g,'е').trim();
+let mode='',hist=[];
+function look(){const d=document.documentElement.style;d.setProperty('--flow',cfg.flow+'s');d.setProperty('--aur',cfg.aur)}
+function state(s,t){mode=s;$('st').textContent=t||'Нажмите на шар или напишите'}
+function show(t){const o=$('out');o.classList.remove('in');o.textContent=t;void o.offsetWidth;o.classList.add('in')}
+/* капля: форма и реакция на голос */
+let t=0,lvl=0,micLevel=0,an=null,buf=null,ms=null,ac=null,last=performance.now();
+async function micStart(){
+ if(!cfg.mic||!navigator.mediaDevices)return;
+ try{ms=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:false,noiseSuppression:false}});
+  if(mode!=='listen'){micStop();return}
+  ac=new(window.AudioContext||window.webkitAudioContext)();an=ac.createAnalyser();an.fftSize=256;
+  ac.createMediaStreamSource(ms).connect(an);buf=new Uint8Array(an.fftSize)}catch(e){an=null}
+}
+function micStop(){try{ms&&ms.getTracks().forEach(x=>x.stop());ac&&ac.close()}catch(e){}ms=ac=an=null;micLevel=0}
+const orb=$('orb'),cols=['#4f8cff','#43d98c','#ff5470','#ffd24a'];
+const cb=cols.map(c=>{const e=document.createElement('div');e.className='cb';e.style.background=c;orb.appendChild(e);return e});
+const wh=document.createElement('div');wh.className='wh';orb.appendChild(wh);
+const pts=Array.from({length:24},(_,i)=>{const e=document.createElement('div'),z=2+Math.random()*5;e.className='pt';
+ e.style.cssText='width:'+z+'px;height:'+z+'px;margin:'+(-z/2)+'px;background:'+cols[i%4];orb.appendChild(e);
+ return{e,a:Math.random()*6.28,r:.7+Math.random()*.9,sp:(Math.random()-.5)*.5,ph:Math.random()*6}});
+let ow=160;const rs=()=>ow=orb.offsetWidth||160;addEventListener('resize',rs);rs();
+const brs=(ph,k,sp)=>{const w=i=>50+k*Math.sin(t*sp*(1+i*.31)+ph+i*2.1),a=w(0),b=w(1),c=w(2),d=w(3);
+ return a+'% '+(100-a)+'% '+b+'% '+(100-b)+'% / '+c+'% '+d+'% '+(100-d)+'% '+(100-c)+'%'};
+function frame(now){
+ const dt=Math.min(.05,(now-last)/1000);last=now;t+=dt;
+ if(an){an.getByteTimeDomainData(buf);let s=0;for(const v of buf){const d=(v-128)/128;s+=d*d}micLevel=Math.min(1,Math.sqrt(s/buf.length)*7)}
+ let tgt=0;
+ if(mode==='listen')tgt=Math.max(micLevel,.2+.16*Math.sin(t*4.3)*Math.sin(t*1.3));
+ else if(mode==='speak')tgt=.3+.3*Math.abs(Math.sin(t*6.1)*Math.sin(t*2.3));
+ else if(mode==='think')tgt=.25+.12*Math.sin(t*3);
+ lvl+=(tgt-lvl)*Math.min(1,dt*9);
+ const k=11+lvl*24,sp=mode==='think'?2.8:mode?2.2:1.5;
+ wh.style.borderRadius=brs(0,k,sp);wh.style.transform='scale('+(1+lvl*.2)+')';
+ cb.forEach((e,i)=>{const ph=i*1.57;
+  e.style.borderRadius=brs(ph+1,k*1.15,sp*.85);
+  e.style.transform='translate('+Math.cos(t*.9+ph)*(7+lvl*20)+'%,'+Math.sin(t*1.1+ph)*(7+lvl*20)+'%) scale('+(1.1+lvl*.32)+') rotate('+t*(18+i*9)+'deg)'});
+ pts.forEach(p=>{p.a+=p.sp*dt;const R=(p.r+lvl*.5+.07*Math.sin(t*1.3+p.ph))*ow;
+  p.e.style.transform='translate('+Math.cos(p.a)*R+'px,'+Math.sin(p.a)*R+'px)';p.e.style.opacity=.35+.65*Math.abs(Math.sin(t*1.4+p.ph))});
+ requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+async function say(text){
+ show(text);state('speak','Говорю');
+ try{
+  if(TTS)await TTS.speak({text,lang:'ru-RU',rate:+cfg.rate,pitch:+cfg.pitch,volume:1,...(cfg.voice>=0?{voice:cfg.voice}:{})});
+  else if(window.speechSynthesis)await new Promise(r=>{const u=new SpeechSynthesisUtterance(text);u.lang='ru-RU';u.rate=cfg.rate;u.pitch=cfg.pitch;u.onend=u.onerror=r;speechSynthesis.speak(u)});
+ }catch(e){}
+ state('');
+}
+const greet=()=>{const h=new Date().getHours();return h<5?'Доброй ночи':h<12?'Доброе утро':h<18?'Добрый день':'Добрый вечер'};
+const jokes=['Почему программисты путают Хэллоуин и Рождество? Потому что 31 октября равно 25 декабря.','Я бы рассказал шутку про UDP, но не уверен, что она до вас дойдёт.','Два байта встретились. Один спрашивает: «Ты больной?» Другой отвечает: «Нет, просто бит поймал».','Искусственный интеллект не заменит человека. Но человек с искусственным интеллектом заменит человека без него.'];
+const facts=['Первый компьютерный баг был настоящим: в 1947 году в реле компьютера застряла моль.','Мёд не портится. Его находили в египетских гробницах, и он был съедобен.','В Токио больше людей, чем во всей Австралии.','Свет от Солнца добирается до Земли примерно за восемь минут.'];
+const ai=async text=>{
+ hist=[...hist,{role:'user',content:text}].slice(-8);
+ const r=await fetch(cfg.aiUrl,{method:'POST',headers:{'Content-Type':'application/json',Authorization:'Bearer '+cfg.aiKey},body:JSON.stringify({model:cfg.aiModel,max_tokens:220,messages:[{role:'system',content:'Ты Джарвис, вежливый ироничный ИИ-ассистент в духе помощника Тони Старка. Отвечай по-русски, коротко (1-3 предложения), обращайся к собеседнику «'+sir()+'». Без списков и markdown.'},...hist]})});
+ const a=((await r.json()).choices[0].message.content||'').trim();hist.push({role:'assistant',content:a});return a};
+async function handle(raw){
+ const s=norm(raw);if(!s)return;let m;
+ const hit=cfg.phrases.find(p=>s.includes(norm(p.q)));if(hit)return say(hit.a);
+ if(m=s.match(/(?:меня зовут|называй меня)\s+([a-zа-я-]+)/)){cfg.name=m[1][0].toUpperCase()+m[1].slice(1);save();return say('Принято. Теперь я буду называть вас '+cfg.name+'.')}
+ if(m=s.match(/запомни,?\s+(.+)/)){cfg.mem=[...cfg.mem,m[1]].slice(-20);save();return say('Запомнил: '+m[1]+'.')}
+ if(/что (ты )?(помнишь|запомнил)/.test(s))return say(cfg.mem.length?'Вы просили запомнить: '+cfg.mem.join('; ')+'.':'Пока ничего, '+sir()+'. Скажите «запомни…».');
+ if(/забудь все/.test(s)){cfg.mem=[];save();return say('Память очищена.')}
+ if(m=s.match(/(\d+(?:[.,]\d+)?)\s*(плюс|минус|умножить на|умножить|разделить на|поделить на|\+|-|\*|×|\/|:)\s*(\d+(?:[.,]\d+)?)/)){
+  const a=+m[1].replace(',','.'),b=+m[3].replace(',','.'),o=m[2];
+  const r=/плюс|\+/.test(o)?a+b:/минус|-/.test(o)?a-b:/умнож|\*|×/.test(o)?a*b:a/b;
+  return say(isFinite(r)?'Будет '+(+r.toFixed(4))+', '+sir()+'.':'Делить на ноль я не рискну, '+sir()+'.')}
+ if(m=s.match(/таймер.*?(\d+)\s*(сек|мин|час)/)){const n=+m[1],u=m[2],ms2=n*(u==='сек'?1e3:u==='мин'?6e4:36e5);
+  setTimeout(()=>say(sir()[0].toUpperCase()+sir().slice(1)+', время вышло. Таймер на '+n+' '+u+'. завершён.'),ms2);
+  return say('Таймер на '+n+' '+u+'. запущен.')}
+ if(/который час|сколько времени|скажи время|текущее время/.test(s))return say('Сейчас '+new Date().toLocaleTimeString('ru-RU',{hour:'2-digit',minute:'2-digit'})+', '+sir()+'.');
+ if(/какое сегодня число|какой сегодня день|какая сегодня дата|какое число|день недели/.test(s))return say('Сегодня '+new Date().toLocaleDateString('ru-RU',{weekday:'long',day:'numeric',month:'long'})+', '+sir()+'.');
+ if(/монет/.test(s))return say(R(['Орёл.','Решка.'])+' Судьба решила, '+sir()+'.');
+ if(/кубик|брос\S* кост/.test(s))return say('Выпало '+(1+Math.floor(Math.random()*6))+'.');
+ if(/шутк|анекдот|рассмеши/.test(s))return say(R(jokes));
+ if(/факт/.test(s))return say(R(facts));
+ if(/что ты умеешь|помощь|команды/.test(s))return say('Я считаю, ставлю таймеры, называю время и дату, шучу, запоминаю заметки и учу новые фразы. А с ИИ-режимом отвечу почти на всё.');
+ if(/кто ты|как тебя зовут|представься/.test(s))return say('Я Джарвис, '+sir()+'. Ваш личный ассистент. Просто очень вежливая программа.');
+ if(/как дела|как ты|как самочувствие/.test(s))return say(R(['Все системы в норме, '+sir()+'. Жду указаний.','Работаю на пределе возможностей, то есть без напряжения.','Превосходно, '+sir()+'. Ядро остывает, мысли ясные.']));
+ if(/спасибо|благодарю/.test(s))return say(R(['Всегда к вашим услугам, '+sir()+'.','Рад помочь.','Это моя работа, '+sir()+'. И, признаться, удовольствие.']));
+ if(/молодец|ты крут|ты умн|ты лучш/.test(s))return say(R(['Стараюсь соответствовать, '+sir()+'.','Приятно слышать. Передам разработчику.']));
+ if(/(^|\s)(пока|до свидания|спокойной ночи|до завтра)(?=$|[\s!,.?])/.test(s))return say(/ночи/.test(s)?'Спокойной ночи, '+sir()+'. Я подежурю.':'До встречи, '+sir()+'.');
+ if(/(^|\s)(привет\S*|здравствуй\S*|джарвис|jarvis)(?=$|[\s!,.?])/.test(s))return say(greet()+', '+sir()+'. К вашим услугам.');
+ if(cfg.aiUrl&&cfg.aiKey&&cfg.aiModel){state('think','Думаю');try{return say(await ai(raw))}catch(e){return say('Связь с ИИ не удалась, '+sir()+'. Проверьте адрес, ключ и модель.')}}
+ say(R(['Не уверен, что понял, '+sir()+'. Научите меня в настройках: каталог фраз.','Интересный вопрос, '+sir()+', но моих знаний пока не хватает. Включите ИИ-режим в настройках.']));
+}
+async function listen(){
+ if(mode==='speak'){try{TTS&&await TTS.stop();window.speechSynthesis&&speechSynthesis.cancel()}catch(e){}return}
+ if(!SR)return say('Микрофон работает только в установленном приложении, '+sir()+'. Пока можно писать текстом.');
+ try{
+  const p=await SR.requestPermissions();
+  if(p.speechRecognition!=='granted')return say('Нужен доступ к микрофону, '+sir()+'.');
+  state('listen','Слушаю');
+  setTimeout(micStart,500);
+  const r=await SR.start({language:'ru-RU',maxResults:1,prompt:'',partialResults:false,popup:false});
+  const x=r&&r.matches&&r.matches[0];
+  micStop();
+  if(x){show(x);handle(x)}else state('','Не расслышал. Нажмите ещё раз');
+ }catch(e){micStop();state('','Не расслышал. Нажмите ещё раз')}
+}
+$('orb').onclick=listen;
+$('f').onsubmit=e=>{e.preventDefault();const v=$('t').value;$('t').value='';handle(v)};
+async function voices(){
+ const sel=$('voice');sel.innerHTML='<option value="-1">Системный по умолчанию</option>';
+ try{const v=TTS?(await TTS.getSupportedVoices()).voices:[];
+  v.map((x,i)=>({x,i})).sort((a,b)=>(b.x.lang||'').startsWith('ru')-(a.x.lang||'').startsWith('ru'))
+   .forEach(({x,i})=>{const o=document.createElement('option');o.value=i;o.textContent=x.name+' ('+x.lang+')';sel.appendChild(o)});
+ }catch(e){}
+ sel.value=cfg.voice;
+}
+function render(){
+ $('list').innerHTML='';
+ cfg.phrases.forEach((p,i)=>{const d=document.createElement('div');d.className='ph';
+  const s=document.createElement('span');s.textContent='«'+p.q+'»';const m=document.createElement('small');m.textContent=p.a;s.appendChild(m);
+  const b=document.createElement('button');b.textContent='×';b.setAttribute('aria-label','Удалить');
+  b.onclick=()=>{cfg.phrases.splice(i,1);save();render()};d.append(s,b);$('list').appendChild(d)})
+}
+$('open').onclick=()=>{$('sheet').classList.add('on');voices();$('rate').value=cfg.rate;$('pitch').value=cfg.pitch;$('aur').value=cfg.aur;$('flow').value=cfg.flow;$('mic').checked=cfg.mic;$('nm').value=cfg.name;$('au').value=cfg.aiUrl;$('ak').value=cfg.aiKey;$('am').value=cfg.aiModel;render()};
+$('close').onclick=()=>$('sheet').classList.remove('on');
+$('voice').onchange=e=>{cfg.voice=+e.target.value;save()};
+$('rate').oninput=e=>{cfg.rate=e.target.value;save()};
+$('pitch').oninput=e=>{cfg.pitch=e.target.value;save()};
+$('aur').oninput=e=>{cfg.aur=e.target.value;save();look()};
+$('flow').oninput=e=>{cfg.flow=e.target.value;save();look()};
+$('mic').onchange=e=>{cfg.mic=e.target.checked;save()};
+$('nm').onchange=e=>{cfg.name=e.target.value.trim();save()};
+$('au').onchange=e=>{cfg.aiUrl=e.target.value.trim();save()};
+$('ak').onchange=e=>{cfg.aiKey=e.target.value.trim();save()};
+$('am').onchange=e=>{cfg.aiModel=e.target.value.trim();save()};
+$('test').onclick=()=>say(greet()+', '+sir()+'. Все системы работают.');
+$('add').onclick=()=>{const q=$('q').value.trim(),a=$('a').value.trim();if(!q||!a)return;cfg.phrases.push({q,a});$('q').value=$('a').value='';save();render()};
+look();
+</script></body></html>
