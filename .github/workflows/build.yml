@@ -21,7 +21,7 @@ jobs:
       - name: Permissions
         run: |
           sed -i 's#<application#<uses-permission android:name="android.permission.RECORD_AUDIO" /><queries><intent><action android:name="android.intent.action.TTS_SERVICE" /></intent><intent><action android:name="android.speech.RecognitionService" /></intent></queries><application#' android/app/src/main/AndroidManifest.xml
-      - run: npx cap sync android
+            - run: sed -i '/name="AppTheme.NoActionBar"/a\        <item name="android:statusBarColor">#0d0c1a</item><item name="android:navigationBarColor">#0d0c1a</item>' android/app/src/main/res/values/styles.xml
       - run: cd android && chmod +x gradlew && ./gradlew assembleDebug
       - uses: actions/upload-artifact@v4
         with:
